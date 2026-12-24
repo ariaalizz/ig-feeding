@@ -18,9 +18,9 @@ npm test
 
 No hay paso de compilación. La app está en `public/`.
 
-## Publicarla en Cloudflare
+## Publicación
 
-En Cloudflare: Workers & Pages, crear, importar este repositorio y desplegar. `wrangler.jsonc` ya indica qué carpeta servir. También se puede con `npm run deploy`.
+Está en https://ig-feeding.pages.dev con Cloudflare Pages. Cada push a `main` la actualiza. También se puede publicar a mano con `npm run deploy`.
 
 ## Cómo funciona
 

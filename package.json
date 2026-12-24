@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npx wrangler dev",
-    "deploy": "npx wrangler deploy",
+    "dev": "npx wrangler pages dev",
+    "deploy": "npx wrangler pages deploy",
     "test": "node --test"
   }
 }
