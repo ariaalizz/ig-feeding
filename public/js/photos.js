@@ -1,6 +1,8 @@
 import { analyze, makeLut, applyLut } from './color.js';
 
-export const SHAPES = { '3:4': 3 / 4, '4:5': 4 / 5, '1:1': 1 };
+// Original no tiene proporción fija: usa la de cada foto.
+export const SHAPES = { '3:4': 3 / 4, '4:5': 4 / 5, '1:1': 1, '9:16': 9 / 16, Original: null };
+export const ratio = (p, shape) => SHAPES[shape] ?? p.src.width / p.src.height;
 export const plain = () => ({ mix: 100, luz: 0, color: 0, zoom: 100, x: 0.5, y: 0.5, raw: false });
 
 export function canvas(w, h) {
@@ -67,7 +69,7 @@ export function render(src, p, w, h, tone) {
 }
 
 export async function exportJpeg(p, tone, shape) {
-  const s = await fullSize(p), ar = SHAPES[shape];
+  const s = await fullSize(p), ar = SHAPES[shape] ?? s.width / s.height;
   const w = Math.round(Math.min(1440, Math.max(720, Math.min(s.width, s.height * ar) * 100 / p.o.zoom)));
   const c = render(s, p, w, Math.round(w / ar), tone);
   const blob = await toJpeg(c, 0.94);

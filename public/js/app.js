@@ -1,4 +1,4 @@
-import { SHAPES, plain, canvas, decode, fit, fromFile, fromRow, fullSize, render, exportJpeg } from './photos.js';
+import { SHAPES, ratio, plain, canvas, decode, fit, fromFile, fromRow, fullSize, render, exportJpeg } from './photos.js';
 import { savePhoto, dropPhoto, allPhotos, readSettings, writeSettings } from './store.js';
 import { label, help, savePhotos, saveZip } from './save.js';
 
@@ -18,7 +18,7 @@ const PHOTO_TOOLS = [['luz', 'Luz', -40, 40], ['color', 'Color', -100, 60], ['mi
 const st = { S: { ...TONES.Mármol }, shape: '3:4', user: '', name: '', bio: '', fol: '', seg: '', ava: '' };
 const kept = readSettings();
 for (const k in st) if (typeof kept[k] === typeof st[k]) st[k] = k === 'S' ? { ...st.S, ...kept.S } : kept[k];
-if (!SHAPES[st.shape]) st.shape = '3:4';
+if (!(st.shape in SHAPES)) st.shape = '3:4';
 const keep = () => writeSettings(st);
 
 let photos = [];
@@ -42,16 +42,16 @@ function toast(text, action, run) {
 
 /* Cuadrículas */
 const W = 420;
-const H = () => Math.round(W / SHAPES[st.shape]);
+const H = (p) => Math.round(W / ratio(p, st.shape));
 function copy(to, from) {
   to.width = from.width; to.height = from.height;
   to.getContext('2d').drawImage(from, 0, 0);
 }
 function paint(p) {
-  const r = render(p.src, p, W, H(), st.S);
+  const r = render(p.src, p, W, H(p), st.S);
   copy(p.tile.firstChild, r);
   copy(p.cell.firstChild, r);
-  if (wiping) copy(p.was, render(p.src, p, W, H(), null));
+  if (wiping) copy(p.was, render(p.src, p, W, H(p), null));
 }
 let round = 0;
 async function paintAll() {
@@ -96,7 +96,7 @@ function layout() {
     p.cell.setAttribute('aria-label', `Ver publicación ${i + 1}`);
   });
   const none = !photos.length;
-  $('stage').style.setProperty('--ar', SHAPES[st.shape]);
+  $('stage').style.setProperty('--ar', SHAPES[st.shape] ?? 0.75);
   $('grid').replaceChildren(...photos.map((p) => p.tile));
   $('was').replaceChildren(...photos.map((p) => p.was));
   $('pgrid').replaceChildren(...photos.map((p) => p.cell));
@@ -291,7 +291,8 @@ function paintTones() {
 
 const shapeButtons = Object.entries(SHAPES).map(([name, ar]) => {
   const b = document.createElement('button'), i = document.createElement('i');
-  i.style.aspectRatio = ar;
+  i.style.aspectRatio = ar ?? 0.75;
+  i.classList.toggle('free', !ar);
   b.append(i, name);
   b.onclick = () => { st.shape = name; markShape(); keep(); layout(); repaint(); closePosts(); };
   return b;
@@ -331,7 +332,7 @@ $('face').onchange = async (e) => {
 const seen = new IntersectionObserver((es) => {
   for (const e of es) if (e.isIntersecting) {
     seen.unobserve(e.target);
-    copy(e.target, render(e.target.photo.src, e.target.photo, 780, Math.round(780 / SHAPES[st.shape]), st.S));
+    copy(e.target, render(e.target.photo.src, e.target.photo, 780, Math.round(780 / ratio(e.target.photo, st.shape)), st.S));
   }
 }, { rootMargin: '300px' });
 function openPosts(p) {
@@ -343,7 +344,7 @@ function openPosts(p) {
     for (const u of a.querySelectorAll('.u')) u.textContent = val('user');
     if (st.ava) a.querySelector('.ava').style.backgroundImage = `url("${st.ava}")`;
     c.photo = q;
-    c.style.aspectRatio = SHAPES[st.shape];
+    c.style.aspectRatio = Math.max(0.75, Math.min(1.91, ratio(q, st.shape))); // límites de una publicación
     a.firstChild.after(c);
     a.photo = q;
     seen.observe(c);
@@ -370,10 +371,10 @@ function draw(fast) {
   cancelAnimationFrame(drawing);
   drawing = requestAnimationFrame(() => {
     if (!cur) return;
-    const w = fast ? 480 : 960, h = Math.round(w / SHAPES[st.shape]);
+    const ar = ratio(cur, st.shape), w = fast ? 480 : 960, h = Math.round(w / ar);
     const c = $('big');
-    c.style.aspectRatio = SHAPES[st.shape];
-    c.style.width = `min(100cqw, ${100 * SHAPES[st.shape]}cqh)`;
+    c.style.aspectRatio = ar;
+    c.style.width = `min(100cqw, ${100 * ar}cqh)`;
     copy(c, render(curBig || cur.src, cur, w, h, original ? null : st.S));
     $('ed-raw').setAttribute('aria-pressed', cur.o.raw);
   });
