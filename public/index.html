@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ig-feeding</title>
+<meta name="description" content="Empareja el tono de tus fotos y mira cómo queda tu feed antes de publicar.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ig-feeding">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-view="fotos">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
+<symbol id="i-wipe" viewBox="0 0 24 24"><path d="M12 2.5v19M9 5H4v14h5M15 5h5v14h-5M7 9l-2 3 2 3M17 9l2 3-2 3"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6V4h5v2M6.5 6.5l.8 13.5h9.4l.8-13.5M10 10.5v6M14 10.5v6"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17zM9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM10 8.8v6.4l5.2-3.2z"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 6h4.5L12 3l3.5 3H20v15H4zM7.5 18c.8-2.300 2.300-3.300 4.500-3.300s3.700 1 4.500 3.300M14.300 10.800a2.300 2.300 0 1 1-4.600 0 2.300 2.300 0 0 1 4.600 0"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.300C6 15.800 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.800-9 11.300z"/></symbol>
+<symbol id="i-talk" viewBox="0 0 24 24"><path d="M20.500 20.500l-1.300-4.600a8.500 8.500 0 1 0-3.300 3.300z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3.500 3 9.500l7.500 4zM21 3.500l-6 17-4.500-7z"/></symbol>
+<symbol id="i-keep" viewBox="0 0 24 24"><path d="M5.500 3.500h13v17L12 14.500l-6.500 6z"/></symbol>
+</defs></svg>
+<input id="file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+<input id="face" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
+<div class="shell">
+  <section class="work" aria-label="Tus fotos">
+    <header class="top">
+      <b class="mark">ig-feeding</b>
+      <nav aria-label="Vista"><button id="v-fotos" aria-current="true">Fotos</button><button id="v-perfil">Perfil</button></nav>
+      <span class="gap"></span>
+      <button id="wipe" class="ico" aria-pressed="false" aria-label="Comparar con los originales" title="Comparar"><svg><use href="#i-wipe"/></svg></button>
+      <button id="add" class="ico" aria-label="Agregar fotos" title="Agregar fotos"><svg><use href="#i-plus"/></svg></button>
+      <button id="save" class="solid">Guardar</button>
+    </header>
+    <div class="scroll" id="sheet">
+      <div id="empty">
+        <div class="blank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="say"><h1>Que todas tus fotos parezcan del mismo día</h1>
+        <p>Elige las que quieras publicar. Se emparejan solas y las ves puestas en tu perfil.</p>
+        <button id="first" class="solid">Elegir fotos</button></div>
+      </div>
+      <div id="stage" hidden><div id="grid" class="grid"></div>
+        <div id="was" class="grid" aria-hidden="true" hidden></div>
+        <div id="line" role="slider" tabindex="0" aria-label="Comparar original y editada" aria-valuemin="0" aria-valuemax="100" hidden><span>Antes</span><span>Después</span></div></div>
+      <p id="tip" hidden>Mantén una foto y arrástrala para cambiarla de lugar.</p>
+    </div>
+  </section>
+
+  <section class="phone" aria-label="Vista previa del perfil">
+    <div class="scroll" id="profile">
+      <div class="who"><b data-bind="user"></b></div>
+      <div class="head"><button id="ava" class="ava" aria-label="Cambiar foto de perfil"><svg><use href="#i-plus"/></svg></button>
+        <div class="nums"><b data-bind="name"></b><dl><div><dd id="n-post">0</dd><dt>publicaciones</dt></div><div><dd data-bind="fol"></dd><dt>seguidores</dt></div><div><dd data-bind="seg"></dd><dt>seguidos</dt></div></dl></div></div>
+      <p class="bio" data-bind="bio"></p>
+      <div class="acts"><button id="edit-pro">Editar perfil</button></div>
+      <div class="tabs" aria-hidden="true"><span class="on"><svg><use href="#i-grid"/></svg></span><span><svg><use href="#i-play"/></svg></span><span><svg><use href="#i-tag"/></svg></span></div>
+      <div id="pgrid" class="grid"></div>
+      <button id="pempty">Agrega fotos para ver tu perfil</button>
+    </div>
+    <div class="scroll" id="posts" hidden><div class="who"><button id="posts-back" class="ico" aria-label="Volver al perfil"><svg><use href="#i-back"/></svg></button><b>Publicaciones</b></div><div id="plist"></div></div>
+  </section>
+
+  <footer class="dock" aria-label="Tono">
+    <div id="p-tonos" class="tones" role="group" aria-label="Tonos"></div>
+    <div id="p-ajustes" hidden></div>
+    <div id="p-formato" class="shapes" role="group" aria-label="Formato de la publicación" hidden></div>
+    <nav aria-label="Herramientas"><button data-tab="tonos" aria-current="true">Tonos</button><button data-tab="ajustes">Ajustes</button><button data-tab="formato">Formato</button></nav>
+  </footer>
+</div>
+
+<dialog id="ed" aria-label="Editar foto">
+  <header class="top"><button id="ed-x" class="ico" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button><span id="ed-n"></span><span class="gap"></span>
+    <button id="ed-hold" class="ico" aria-label="Mantener para ver el original" title="Mantén para ver el original"><svg><use href="#i-wipe"/></svg></button>
+    <button id="ed-del" class="ico" aria-label="Quitar foto" title="Quitar"><svg><use href="#i-bin"/></svg></button>
+    <button id="ed-save" class="solid">Guardar</button></header>
+  <div class="view"><button id="ed-prev" class="ico" aria-label="Foto anterior"><svg><use href="#i-back"/></svg></button><canvas id="big"></canvas><button id="ed-next" class="ico" aria-label="Foto siguiente"><svg><use href="#i-next"/></svg></button></div>
+  <div class="dock"><div id="ed-tools"></div><div class="pair"><button id="ed-raw" aria-pressed="false">Dejar sin editar</button><button id="ed-reset">Restablecer</button></div></div>
+</dialog>
+
+<dialog id="out" class="sheet" aria-label="Guardar fotos">
+  <h2 id="out-t">Guardar</h2><div id="out-g"></div>
+  <button id="out-go" class="solid"></button><p id="out-h"></p>
+  <div class="pair"><button id="out-zip">Descargar ZIP</button><button id="out-x">Cancelar</button></div>
+</dialog>
+
+<dialog id="pro" class="sheet" aria-label="Editar perfil">
+  <h2>Tu perfil</h2>
+  <label for="f-user">Usuario</label><input id="f-user" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <label for="f-name">Nombre</label><input id="f-name" maxlength="40" autocomplete="off">
+  <label for="f-bio">Presentación</label><textarea id="f-bio" rows="3" maxlength="150"></textarea>
+  <div class="two"><div><label for="f-fol">Seguidores</label><input id="f-fol" maxlength="8" autocomplete="off"></div><div><label for="f-seg">Seguidos</label><input id="f-seg" maxlength="8" autocomplete="off"></div></div>
+  <button id="pro-x" class="solid">Listo</button>
+</dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
