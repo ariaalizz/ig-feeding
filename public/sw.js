@@ -1,11 +1,20 @@
-// Red primero; si no hay conexión, lo último que se guardó.
-const CACHE = 'ig-feeding';
+// network first. if there's no signal, use the last copy we saw.
+const cache_name = 'ig-feeding';
+
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then((r) => {
-    if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(CACHE).then((k) => k.put(e.request, c))); }
-    return r;
-  }).catch(async () => (await caches.match(e.request)) || Response.error()));
+  e.respondWith((async () => {
+    try {
+      const fresh = await fetch(e.request);
+      if (fresh.ok) {
+        const copy = fresh.clone();
+        e.waitUntil(caches.open(cache_name).then((cache) => cache.put(e.request, copy)));
+      }
+      return fresh;
+    } catch {
+      return (await caches.match(e.request)) || Response.error();
+    }
+  })());
 });
