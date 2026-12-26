@@ -1,14 +1,20 @@
-import { zip } from './zip.js';
+import { make_zip } from './zip.js';
 
-const ua = navigator.userAgent;
-const ios = /iP(hone|ad|od)/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1);
-const android = /Android/.test(ua);
+const agent = navigator.userAgent;
+const iphone = /iP(hone|ad|od)/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
+const android = /Android/.test(agent);
 
-export const label = ios ? 'Guardar en Fotos' : android ? 'Guardar en la galería' : 'Descargar fotos';
-export const help = ios ? 'Se abre el menú del teléfono: elige «Guardar imágenes».'
-  : android ? 'Si el navegador pregunta, permite descargar varios archivos.' : '';
+export let label = 'download photos';
+export let hint = '';
+if (iphone) {
+  label = 'save to photos';
+  hint = 'your phone will open its menu. pick "save images".';
+} else if (android) {
+  label = 'save to gallery';
+  hint = 'if the browser asks, let it download more than one file.';
+}
 
-function anchor(file) {
+function download(file) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
   a.download = file.name;
@@ -16,17 +22,17 @@ function anchor(file) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
 
-// Llamar directo desde el toque: iOS solo abre el menú de compartir dentro del gesto.
-export async function savePhotos(files) {
-  if (ios && navigator.canShare?.({ files })) return navigator.share({ files });
-  for (const f of files) {
-    anchor(f);
-    await new Promise((r) => setTimeout(r, 350));
+// has to run straight from the tap, ios won't open the share menu later
+export async function save_photos(files) {
+  if (iphone && navigator.canShare?.({ files })) return navigator.share({ files });
+  for (const file of files) {
+    download(file);
+    await new Promise((done) => setTimeout(done, 350));
   }
 }
 
-export async function saveZip(files) {
+export async function save_zip(files) {
   const parts = [];
-  for (const f of files) parts.push([f.name, new Uint8Array(await f.arrayBuffer())]);
-  anchor(new File([zip(parts)], 'feed.zip', { type: 'application/zip' }));
+  for (const file of files) parts.push([file.name, new Uint8Array(await file.arrayBuffer())]);
+  download(new File([make_zip(parts)], 'ig-feeding.zip', { type: 'application/zip' }));
 }

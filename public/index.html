@@ -1,108 +1,182 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ig-feeding</title>
-<meta name="description" content="Empareja el tono de tus fotos y mira cómo queda tu feed antes de publicar.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="description" content="give your photos the same light and colors, and see your feed before you post it.">
+<meta name="theme-color" content="#fdf6c3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ig-feeding">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap">
+<link rel="preload" href="fonts/emilys-candy.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body data-view="fotos">
-<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4.5v15M4.5 12h15"/></symbol>
-<symbol id="i-wipe" viewBox="0 0 24 24"><path d="M12 2.5v19M9 5H4v14h5M15 5h5v14h-5M7 9l-2 3 2 3M17 9l2 3-2 3"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></symbol>
-<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6V4h5v2M6.5 6.5l.8 13.5h9.4l.8-13.5M10 10.5v6M14 10.5v6"/></symbol>
-<symbol id="i-grid" viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17zM9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM10 8.8v6.4l5.2-3.2z"/></symbol>
-<symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 6h4.5L12 3l3.5 3H20v15H4zM7.5 18c.8-2.300 2.300-3.300 4.500-3.300s3.700 1 4.500 3.300M14.300 10.800a2.300 2.300 0 1 1-4.600 0 2.300 2.300 0 0 1 4.600 0"/></symbol>
-<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.300C6 15.800 3 12.700 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.700-3 6.800-9 11.300z"/></symbol>
-<symbol id="i-talk" viewBox="0 0 24 24"><path d="M20.500 20.500l-1.300-4.600a8.500 8.500 0 1 0-3.300 3.300z"/></symbol>
-<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3.500 3 9.500l7.500 4zM21 3.500l-6 17-4.500-7z"/></symbol>
-<symbol id="i-keep" viewBox="0 0 24 24"><path d="M5.500 3.500h13v17L12 14.500l-6.500 6z"/></symbol>
-</defs></svg>
-<input id="file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
-<input id="face" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+<body data-view="photos">
 
-<div class="shell">
-  <section class="work" aria-label="Tus fotos">
-    <header class="top">
-      <b class="mark">ig-feeding</b>
-      <nav aria-label="Vista"><button id="v-fotos" aria-current="true">Fotos</button><button id="v-perfil">Perfil</button></nav>
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 2.5v19M9 5H4v14h5M15 5h5v14h-5M7 9l-2 3 2 3M17 9l2 3-2 3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6V4h5v2M6.5 6.5l.8 13.5h9.4l.8-13.5M10 10.5v6M14 10.5v6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3.5 3.5h17v17h-17zM9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM10 8.8v6.4l5.2-3.2z"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 6h4.5L12 3l3.5 3H20v15H4zM7.5 18c.8-2.3 2.3-3.3 4.5-3.3s3.7 1 4.5 3.3M14.3 10.8a2.3 2.3 0 1 1-4.6 0 2.3 2.3 0 0 1 4.6 0"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3C6 15.8 3 12.7 3 9a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2c0 3.7-3 6.8-9 11.3z"/></symbol>
+  <symbol id="i-talk" viewBox="0 0 24 24"><path d="M20.5 20.5l-1.3-4.6a8.5 8.5 0 1 0-3.3 3.3z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3.5 3 9.5l7.5 4zM21 3.5l-6 17-4.5-7z"/></symbol>
+  <symbol id="i-keep" viewBox="0 0 24 24"><path d="M5.5 3.5h13v17L12 14.5l-6.5 6z"/></symbol>
+
+  <symbol id="s-star" viewBox="0 0 100 100"><path d="M49 4 62 34l34 1-26 23 11 36-32-20-30 22 9-37L3 38l33-4z" fill="currentColor" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><g fill="#fff" opacity=".85"><circle cx="49" cy="22" r="3"/><circle cx="36" cy="42" r="3"/><circle cx="61" cy="43" r="3"/><circle cx="18" cy="41" r="2.6"/><circle cx="81" cy="42" r="2.6"/><circle cx="49" cy="58" r="3"/><circle cx="33" cy="63" r="3"/><circle cx="65" cy="65" r="3"/><circle cx="28" cy="82" r="2.6"/><circle cx="71" cy="81" r="2.6"/></g></symbol>
+  <symbol id="s-gem" viewBox="0 0 100 92"><path d="M50 88 6 42 14 12 34 4l16 12L66 4l20 8 8 30z" fill="#d81b72"/><path d="M50 88 30 38h40z" fill="#f04d97"/><path d="M30 38 50 16l20 22z" fill="#ff8fc0"/><path d="M34 4l16 12-20 22-16-26z" fill="#e9307f"/><path d="M66 4 50 16l20 22 16-26z" fill="#f56aa8"/><path d="M14 12 6 42l24-4z" fill="#ff9dc8"/><path d="M86 12l8 30-24-4z" fill="#c01362"/><path d="M6 42l44 46-20-50z" fill="#c4145f"/><path d="m20 14 11-5 6 5-12 12z" fill="#fff" opacity=".6"/></symbol>
+  <symbol id="s-bow" viewBox="0 0 140 110"><g stroke="#c22a66" stroke-width="2.5" stroke-linejoin="round" fill="#ff9cc3"><path d="M62 46C52 66 40 84 26 104l20-7 10 11c6-20 12-38 18-58z"/><path d="M78 46c10 20 22 38 36 58l-20-7-10 11c-6-20-12-38-18-58z"/><path d="M66 40C46 8 14 0 7 14c-6 12-4 40 6 50 12 10 38-4 53-16z"/><path d="M74 40c20-32 52-40 59-26 6 12 4 40-6 50-12 10-38-4-53-16z"/></g><g stroke="#c22a66" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M58 40C44 32 30 30 20 33M58 48c-12 2-22 7-30 13M82 40c14-8 28-10 38-7M82 48c12 2 22 7 30 13"/></g><rect x="58" y="32" width="24" height="25" rx="9" fill="#ffb9d4" stroke="#c22a66" stroke-width="2.5"/></symbol>
+  <symbol id="s-berry" viewBox="0 0 80 96"><path d="M40 92C18 80 4 56 8 36c3-13 18-15 32-9 14-6 29-4 32 9 4 20-10 44-32 56z" fill="#f04b6e"/><path d="M14 38c1-6 7-8 12-7" stroke="#ffc0cc" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#ffe7a3"><ellipse cx="26" cy="46" rx="2" ry="3.2"/><ellipse cx="40" cy="42" rx="2" ry="3.2"/><ellipse cx="54" cy="46" rx="2" ry="3.2"/><ellipse cx="32" cy="60" rx="2" ry="3.2"/><ellipse cx="48" cy="60" rx="2" ry="3.2"/><ellipse cx="40" cy="74" rx="2" ry="3.2"/></g><path d="M40 28C30 36 20 34 14 28c8-1 12-5 16-9-6-2-9-5-10-10 8 0 13 3 17 8l3-13 4 13c4-5 9-8 17-8-1 5-4 8-10 10 4 4 8 8 16 9-6 6-17 8-27 0z" fill="#4f8a5b"/></symbol>
+  <symbol id="s-flower" viewBox="0 0 100 100"><g fill="currentColor" stroke="#fff" stroke-width="4"><ellipse cx="50" cy="24" rx="17" ry="21"/><ellipse cx="50" cy="24" rx="17" ry="21" transform="rotate(72 50 50)"/><ellipse cx="50" cy="24" rx="17" ry="21" transform="rotate(144 50 50)"/><ellipse cx="50" cy="24" rx="17" ry="21" transform="rotate(216 50 50)"/><ellipse cx="50" cy="24" rx="17" ry="21" transform="rotate(288 50 50)"/></g><circle cx="50" cy="50" r="13" fill="#ffe27a"/><path d="M44 50c2 5 10 5 12 0" stroke="#8b6248" stroke-width="2.5" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="s-spark" viewBox="0 0 60 60"><path d="M30 4c1 18-1 36 0 52M5 29c17 2 34-1 51 1M12 12c13 11 24 24 37 36M49 11C37 24 24 36 11 49" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none"/></symbol>
+</svg>
+
+<input id="files" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+<input id="face-file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+
+<div class="desk">
+  <section class="work" aria-label="your photos">
+    <header class="bar">
+      <b class="label"><svg><use href="#s-star"/></svg>ig-feeding</b>
+      <nav aria-label="view">
+        <button id="tab-photos" aria-current="true">photos</button>
+        <button id="tab-profile">profile</button>
+      </nav>
       <span class="gap"></span>
-      <button id="wipe" class="ico" aria-pressed="false" aria-label="Comparar con los originales" title="Comparar"><svg><use href="#i-wipe"/></svg></button>
-      <button id="add" class="ico" aria-label="Agregar fotos" title="Agregar fotos"><svg><use href="#i-plus"/></svg></button>
-      <button id="save" class="solid">Guardar</button>
+      <button id="compare" class="icon" aria-pressed="false" aria-label="compare with the originals" title="compare"><svg><use href="#i-compare"/></svg></button>
+      <button id="add" class="sewn" aria-label="add photos" title="add photos"></button>
+      <button id="save" class="patch">save</button>
     </header>
+
     <div class="scroll" id="sheet">
       <div id="empty">
-        <div class="blank" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="say"><h1>Que todas tus fotos parezcan del mismo día</h1>
-        <p>Elige las que quieras publicar. Se emparejan solas y las ves puestas en tu perfil.</p>
-        <button id="first" class="solid">Elegir fotos</button></div>
+        <div class="pile" aria-hidden="true">
+          <i><svg><use href="#s-flower"/></svg></i>
+          <i><svg><use href="#s-gem"/></svg></i>
+          <i><svg><use href="#s-star"/></svg></i>
+        </div>
+        <div class="note">
+          <h1>make your whole feed match</h1>
+          <p>pick a few photos. they get the same light and the same colors, then you see them on your profile.</p>
+          <button id="first" class="patch">choose photos</button>
+        </div>
       </div>
-      <div id="stage" hidden><div id="grid" class="grid"></div>
-        <div id="was" class="grid" aria-hidden="true" hidden></div>
-        <div id="line" role="slider" tabindex="0" aria-label="Comparar original y editada" aria-valuemin="0" aria-valuemax="100" hidden><span>Antes</span><span>Después</span></div></div>
-      <p id="tip" hidden>Mantén una foto y arrástrala para cambiarla de lugar.</p>
+      <div class="paper" id="stage" hidden>
+        <div class="tiles">
+          <div id="grid" class="grid"></div>
+          <div id="before" class="grid" aria-hidden="true" hidden></div>
+          <div id="line" role="slider" tabindex="0" aria-label="compare before and after" aria-valuemin="0" aria-valuemax="100" hidden><span>before</span><span>after</span></div>
+        </div>
+      </div>
+      <p id="tip" hidden>hold a photo and drag it to move it.</p>
     </div>
   </section>
 
-  <section class="phone" aria-label="Vista previa del perfil">
-    <div class="scroll" id="profile">
-      <div class="who"><b data-bind="user"></b></div>
-      <div class="head"><button id="ava" class="ava" aria-label="Cambiar foto de perfil"><svg><use href="#i-plus"/></svg></button>
-        <div class="nums"><b data-bind="name"></b><dl><div><dd id="n-post">0</dd><dt>publicaciones</dt></div><div><dd data-bind="fol"></dd><dt>seguidores</dt></div><div><dd data-bind="seg"></dd><dt>seguidos</dt></div></dl></div></div>
-      <p class="bio" data-bind="bio"></p>
-      <div class="acts"><button id="edit-pro">Editar perfil</button></div>
-      <div class="tabs" aria-hidden="true"><span class="on"><svg><use href="#i-grid"/></svg></span><span><svg><use href="#i-play"/></svg></span><span><svg><use href="#i-tag"/></svg></span></div>
-      <div id="pgrid" class="grid"></div>
-      <button id="pempty">Agrega fotos para ver tu perfil</button>
+  <section class="side" aria-label="profile preview">
+    <div class="case">
+      <div class="screen">
+        <div class="scroll" id="profile">
+          <div class="who"><b data-show="user"></b></div>
+          <div class="head">
+            <button id="face" class="face" aria-label="change profile photo"><svg><use href="#i-plus"/></svg></button>
+            <div class="counts">
+              <b data-show="name"></b>
+              <dl>
+                <div><dd id="post-count">0</dd><dt>posts</dt></div>
+                <div><dd data-show="followers"></dd><dt>followers</dt></div>
+                <div><dd data-show="following"></dd><dt>following</dt></div>
+              </dl>
+            </div>
+          </div>
+          <p class="bio" data-show="bio"></p>
+          <div class="edit"><button id="edit-profile">edit profile</button></div>
+          <div class="kinds" aria-hidden="true">
+            <span class="on"><svg><use href="#i-grid"/></svg></span>
+            <span><svg><use href="#i-play"/></svg></span>
+            <span><svg><use href="#i-tag"/></svg></span>
+          </div>
+          <div id="posts-grid" class="grid"></div>
+          <button id="no-posts">add photos to see your profile</button>
+        </div>
+        <div class="scroll" id="posts" hidden>
+          <div class="who"><button id="posts-back" class="icon" aria-label="back to profile"><svg><use href="#i-back"/></svg></button><b>posts</b></div>
+          <div id="post-list"></div>
+        </div>
+      </div>
+      <div class="stickers" aria-hidden="true">
+        <svg class="bow"><use href="#s-bow"/></svg>
+        <svg class="berry"><use href="#s-berry"/></svg>
+        <svg class="gem"><use href="#s-gem"/></svg>
+        <svg class="flower"><use href="#s-flower"/></svg>
+        <svg class="star"><use href="#s-star"/></svg>
+        <img class="button" src="img/button.svg" alt="">
+      </div>
     </div>
-    <div class="scroll" id="posts" hidden><div class="who"><button id="posts-back" class="ico" aria-label="Volver al perfil"><svg><use href="#i-back"/></svg></button><b>Publicaciones</b></div><div id="plist"></div></div>
   </section>
 
-  <footer class="dock" aria-label="Tono">
-    <div id="p-tonos" class="tones" role="group" aria-label="Tonos"></div>
-    <div id="p-ajustes" hidden></div>
-    <div id="p-formato" class="shapes" role="group" aria-label="Formato de la publicación" hidden></div>
-    <nav aria-label="Herramientas"><button data-tab="tonos" aria-current="true">Tonos</button><button data-tab="ajustes">Ajustes</button><button data-tab="formato">Formato</button></nav>
+  <footer class="tray" aria-label="look">
+    <div id="panel-tones" class="cards" role="group" aria-label="tones"></div>
+    <div id="panel-adjust" hidden></div>
+    <div id="panel-shape" class="shapes" role="group" aria-label="shape" hidden></div>
+    <nav aria-label="tools">
+      <button data-panel="tones" aria-current="true">tones</button>
+      <button data-panel="adjust">adjust</button>
+      <button data-panel="shape">shape</button>
+    </nav>
   </footer>
 </div>
 
-<dialog id="ed" aria-label="Editar foto">
-  <header class="top"><button id="ed-x" class="ico" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button><span id="ed-n"></span><span class="gap"></span>
-    <button id="ed-hold" class="ico" aria-label="Mantener para ver el original" title="Mantén para ver el original"><svg><use href="#i-wipe"/></svg></button>
-    <button id="ed-del" class="ico" aria-label="Quitar foto" title="Quitar"><svg><use href="#i-bin"/></svg></button>
-    <button id="ed-save" class="solid">Guardar</button></header>
-  <div class="view"><button id="ed-prev" class="ico" aria-label="Foto anterior"><svg><use href="#i-back"/></svg></button><canvas id="big"></canvas><button id="ed-next" class="ico" aria-label="Foto siguiente"><svg><use href="#i-next"/></svg></button></div>
-  <div class="dock"><div id="ed-tools"></div><div class="pair"><button id="ed-raw" aria-pressed="false">Dejar sin editar</button><button id="ed-reset">Restablecer</button></div></div>
+<dialog id="editor" aria-label="edit photo">
+  <header class="bar">
+    <button id="editor-close" class="icon" aria-label="close"><svg><use href="#i-close"/></svg></button>
+    <span id="which"></span>
+    <span class="gap"></span>
+    <button id="peek" class="icon" aria-label="hold to see the original" title="hold to see the original"><svg><use href="#i-compare"/></svg></button>
+    <button id="remove" class="icon" aria-label="remove photo" title="remove"><svg><use href="#i-bin"/></svg></button>
+    <button id="photo-save" class="patch">save</button>
+  </header>
+  <div class="view">
+    <button id="prev" class="icon" aria-label="previous photo"><svg><use href="#i-back"/></svg></button>
+    <canvas id="big"></canvas>
+    <button id="next" class="icon" aria-label="next photo"><svg><use href="#i-next"/></svg></button>
+  </div>
+  <div class="tray">
+    <div id="photo-tools"></div>
+    <div class="pair"><button id="raw" aria-pressed="false">leave it unedited</button><button id="reset">start over</button></div>
+  </div>
 </dialog>
 
-<dialog id="out" class="sheet" aria-label="Guardar fotos">
-  <h2 id="out-t">Guardar</h2><div id="out-g"></div>
-  <button id="out-go" class="solid"></button><p id="out-h"></p>
-  <div class="pair"><button id="out-zip">Descargar ZIP</button><button id="out-x">Cancelar</button></div>
+<dialog id="save-sheet" class="card" aria-label="save photos">
+  <h2 id="save-title">save</h2>
+  <div id="save-list"></div>
+  <button id="save-go" class="patch"></button>
+  <p id="save-hint"></p>
+  <div class="pair"><button id="save-zip">get a zip</button><button id="save-cancel">cancel</button></div>
 </dialog>
 
-<dialog id="pro" class="sheet" aria-label="Editar perfil">
-  <h2>Tu perfil</h2>
-  <label for="f-user">Usuario</label><input id="f-user" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false">
-  <label for="f-name">Nombre</label><input id="f-name" maxlength="40" autocomplete="off">
-  <label for="f-bio">Presentación</label><textarea id="f-bio" rows="3" maxlength="150"></textarea>
-  <div class="two"><div><label for="f-fol">Seguidores</label><input id="f-fol" maxlength="8" autocomplete="off"></div><div><label for="f-seg">Seguidos</label><input id="f-seg" maxlength="8" autocomplete="off"></div></div>
-  <button id="pro-x" class="solid">Listo</button>
+<dialog id="about" class="card" aria-label="edit profile">
+  <h2>your profile</h2>
+  <label for="my-user">username</label>
+  <input id="my-user" maxlength="30" autocapitalize="off" autocomplete="off" spellcheck="false">
+  <label for="my-name">name</label>
+  <input id="my-name" maxlength="40" autocomplete="off">
+  <label for="my-bio">bio</label>
+  <textarea id="my-bio" rows="3" maxlength="150"></textarea>
+  <div class="two">
+    <div><label for="my-followers">followers</label><input id="my-followers" maxlength="8" autocomplete="off"></div>
+    <div><label for="my-following">following</label><input id="my-following" maxlength="8" autocomplete="off"></div>
+  </div>
+  <button id="about-done" class="patch">done</button>
 </dialog>
+
 <div id="toast" role="status"></div>
 <script type="module" src="js/app.js"></script>
 </body>
