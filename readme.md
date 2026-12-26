@@ -60,8 +60,6 @@ works best on light backgrounds like a desk, paper or bedsheets. it goes easier 
 - `dev` is where things get tried first. it has its own preview at https://dev.ig-feeding.pages.dev
 - anything new starts from `dev` with a name like `feat/`, `fix/` or `docs/`, and goes back to `dev` when it's done
 
-commits are short, lowercase and in english.
-
 ## fonts
 
 emilys candy, glass antiqua and dm sans, all under the sil open font license. the licenses are in `public/fonts`.
