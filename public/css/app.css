@@ -47,7 +47,7 @@ input[type=file] { position: fixed; opacity: 0; pointer-events: none; width: 1px
 .desk { height: 100%; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) }
 .work, .side { grid-area: 1 / 1; display: flex; flex-direction: column }
 .desk > .tray { grid-area: 2 / 1 }
-.scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain }
+.scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--pink) transparent }
 .bar { flex: none; display: flex; align-items: center; gap: 6px; height: calc(60px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0 }
 .bar nav { display: flex; gap: 8px }
 .bar nav button { font: 21px/1 var(--hand); min-height: 36px; padding: 2px 12px 0; background: var(--sky); transform: rotate(-2deg); position: relative }
@@ -181,6 +181,7 @@ input[type=range]::-moz-range-thumb { width: 34px; height: 34px; border: 0; back
   .stickers .button { width: 48px; left: -20px; bottom: 60px }
 }
 @media (min-width: 900px) and (max-width: 1080px) { .desk { grid-template-columns: minmax(0, 1fr) 400px } .side { padding-inline: 34px } }
+@media (max-height: 800px) { .pile i { width: 96px } .note { padding-block: 24px 26px } }
 @media (max-height: 600px) {
   .cards, #panel-adjust, .shapes { height: 104px }
   .cards canvas { height: 62px; object-fit: cover }
